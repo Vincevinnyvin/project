@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    
+    <meta name="theme-color" content="#F1F4F8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <title>myVicRoads Home & Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Global CSS Overrides for Canvas Color Harmony */
+        html, body { 
+            margin: 0; 
+            padding: 0; 
+            height: 100%; 
+            background-color: #F1F4F8 !important; /* Ensure canvas underneath is ALWAYS the app color */
+            font-family: 'Inter', sans-serif; 
+            overflow: hidden; 
+            position: fixed;
+            width: 100%;
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        ::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+        
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+            touch-action: manipulation;
+        }
+
+        input, textarea {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+            touch-action: auto !important;
+        }
+
+        /* Fixed App Shell Layout to clear Status bar symbols */
+        .app-shell { 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+            /* Creates dynamic breathing room below the battery/time elements */
+            padding-top: calc(env(safe-area-inset-top) + 14px); 
+            overflow: hidden;
+            background-color: #F1F4F8;
+        }
+        
+        .vicroads-card { 
+            background-color: white; 
+            border-radius: 10px; 
+            padding: 18px 20px; 
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06); 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            height: 130px; 
+            cursor: pointer;
+        }
+
+        .card-logo-container {
+            height: 50px; 
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .demerit-logo { height: 26px; width: auto; object-fit: contain; margin-top: 8px; }
+        .vehicle-logo { height: 52px; width: auto; object-fit: contain; }
+        
+        .card-title { 
+            font-size: 17px; 
+            font-weight: 700; 
+            color: #1B2B48; 
+            letter-spacing: -0.2px;
+            margin-top: auto; 
+        }
+
+        .licence-btn { background: linear-gradient(180deg, #1B2B48 0%, #324665 100%) !important; border-radius: 7px; padding: 35px 20px 35px 30px !important; color: white; width: 100%; border: none; cursor: pointer; margin-bottom: -3px; }
+        
+        .btn-content-wrapper { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: -16px; }
+
+        .bottom-nav { background-color: white; border-top: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; padding: 10px 5px calc(44px + env(safe-area-inset-bottom)) 5px; }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+        
+        .icon-box { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+        
+        .nav-custom-icon { width: 100%; height: 100%; object-fit: contain; transform: scale(0.9); }
+        .icon-large { transform: scale(1.1) !important; }
+        .icon-small { transform: scale(0.78) !important; }
+        .icon-profile-fix { transform: scale(0.72) !important; }
+
+        #loadingOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #F1F4F8; z-index: 9999; display: none; align-items: center; justify-content: center; }
+        
+        .gradient-spinner { border-radius: 50%; padding: 4px; background: conic-gradient(from 0deg, transparent 30%, #4CAF50); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #fff) rotate(0deg); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #fff 0); animation: spin 1.2s linear infinite; }
+        .gradient-spinner.large { width: 50px; height: 50px; }
+        .gradient-spinner.small { width: 28px; height: 28px; padding: 4px; animation: spin 1.2s linear infinite; }
+        
+        .gradient-spinner.qr-white { 
+            width: 86px !important; 
+            height: 86px !important; 
+            padding: 8.5px !important;
+            background: conic-gradient(from 0deg, transparent 30%, #FFFFFF) !important; 
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8.5px), #fff) rotate(0deg) !important;
+            mask: radial-gradient(farthest-side, transparent calc(100% - 8.5px), #fff 0) !important;
+            border-radius: 50% !important;
+            position: relative;
+        }
+
+        .gradient-spinner.qr-white::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8.5px;
+            height: 8.5px;
+            background: #FFFFFF;
+            border-radius: 50%;
+            z-index: 70;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #licenceOverlay, #licenceHubOverlay, #vehiclesOverlay, #paymentsOverlay, #qrOverlay, #profileOverlay, #loginOverlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: #F1F4F8; 
+            z-index: 100; 
+            display: none; 
+            overflow: hidden;
+        }
+
+        #vehiclesOverlay, #paymentsOverlay, #licenceHubOverlay {
+            background-color: #F1F4F8 !important;
+        }
+
+        #loginOverlay {
+            background-color: #FFFFFF !important; 
+        }
+
+        .pin-dot {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #111111;
+            border-radius: 50%;
+            background-color: transparent;
+            transition: background-color 0.15s ease;
+        }
+        .pin-dot.filled {
+            background-color: #000000;
+        }
+
+        .keypad-btn {
+            font-size: 24px;
+            font-weight: 700;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 65px;
+            cursor: pointer;
+        }
+        .keypad-btn:active {
+            opacity: 0.3;
+        }
+
+        .profile-screen-container { width: 100%; height: 100%; display: flex; flex-direction: column; background-color: white; position: relative; overflow: hidden; }
+        .profile-scrollable-body { flex: 1; overflow-y: scroll; overflow-x: hidden; scrollbar-width: none !important; -ms-overflow-style: none !important; -webkit-overflow-scrolling: touch; background-color: white; padding-top: 16px; touch-action: pan-y; }
+        
+        .licence-screen-container { width: 100%; height: 100%; display: flex; flex-direction: column; background-color: white; position: relative; overflow: hidden; }
+        .vehicles-screen-container, .payments-screen-container, .licence-hub-screen-container { width: 100%; height: 100%; display: flex; flex-direction: column; background-color: #F1F4F8; position: relative; overflow: hidden; }
+        
+        .fixed-safe-header { 
+            background-color: rgba(255, 255, 255, 1);
+            width: 100%; 
+            padding-top: calc(env(safe-area-inset-top) + 12px); 
+            padding-bottom: 0px; 
+            flex-shrink: 0; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            z-index: 4000; 
+        }
+        .header-content { height: 44px; position: relative; display: flex; align-items: center; justify-content: center; padding: 0 16px; }
+
+        .movable-layout-wrapper { 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+            z-index: 1100; 
+            background-color: white; 
+        }
+
+        .scrollable-body { 
+            flex: 1; 
+            overflow-y: scroll; 
+            overflow-x: hidden; 
+            scrollbar-width: none !important; 
+            -ms-overflow-style: none !important; 
+            -webkit-overflow-scrolling: touch; 
+            background-color: white; 
+            padding-top: calc(env(safe-area-inset-top) + 64px); 
+            padding-bottom: calc(54px + env(safe-area-inset-bottom));
+            touch-action: pan-y;
+        }
+
+        .vehicles-scrollable-body, .payments-scrollable-body, .licence-hub-scrollable-body {
+            flex: 1; 
+            overflow-y: scroll; 
+            overflow-x: hidden; 
+            scrollbar-width: none !important; 
+            -ms-overflow-style: none !important; 
+            -webkit-overflow-scrolling: touch; 
+            background-color: #F1F4F8; 
+            padding-top: calc(env(safe-area-inset-top) + 14px); 
+            padding-bottom: calc(110px + env(safe-area-inset-bottom));
+            touch-action: pan-y;
+        }
+        
+        .pull-refresh-container { 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-end; 
+            height: 0px; 
+            overflow: hidden;
+            background-color: white;
+            pointer-events: none;
+        }
+        
+        .pull-refresh-container.smooth-transition {
+            transition: height 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .licence-header-container { position: relative; width: 100%; display: flex; flex-direction: column; overflow: hidden; }
+        
+        .custom-banner { 
+            width: 100%; 
+            height: 64px; 
+            position: relative; 
+            z-index: 1200; 
+            background-color: #c7160a; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 0 16px; 
+            box-shadow: 0 -10px 20px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.12);
+        }
+        .banner-text-left { display: flex; flex-direction: column; justify-content: center; color: white; }
+        .banner-title-main { font-weight: 700; font-size: 13.5px; letter-spacing: 0.1px; text-transform: uppercase; line-height: 1.2; }
+        .banner-subtitle-sub { font-weight: 400; font-size: 13.5px; opacity: 0.95; line-height: 1.3; margin-top: 1px; }
+        
+        .banner-symbol-link { display: flex; align-items: center; justify-content: center; height: 100%; outline: none; margin-right: -4px; }
+        .banner-symbol-img { height: 39px; width: auto; object-fit: contain; display: block; }
+
+        .card-image-scaler { width: 100%; margin: 0 auto 12px auto; position: relative; }
+        .verified-stamp-overlay { width: 100%; height: auto; display: block; z-index: 5; pointer-events: none; }
+        
+        #licenceFaceBox {
+            position: absolute;
+            top: 6%; 
+            left: 5.1%; 
+            width: 42.8%; 
+            height: 87.2%; 
+            border-radius: 14px;
+            z-index: 30;
+        }
+
+        .qr-consent-card { 
+            position: absolute; 
+            top: 6%; 
+            right: 5.1%; 
+            width: 42.8%; 
+            height: 87.2%; 
+            background-color: white; 
+            border-radius: 14px; 
+            padding: 16px 12px 14px 12px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15); 
+            z-index: 30; 
+            box-sizing: border-box;
+        }
+
+        .qr-text-top {
+            font-size: 13.5px; 
+            color: #2F3D52; 
+            font-weight: 400; 
+            line-height: 1.35; 
+            text-align: center;
+            letter-spacing: -0.1px;
+            margin: 0;
+        }
+
+        .qr-text-prompt {
+            font-size: 15px; 
+            color: #233146; 
+            font-weight: 600; 
+            line-height: 1.35; 
+            text-align: center;
+            letter-spacing: -0.1px;
+            margin: 0;
+        }
+
+        .reveal-btn-fixed {
+            display: block;
+            width: 100%;
+            max-width: 134px; 
+            background-color: #233146; 
+            color: white; 
+            font-size: 12.5px; 
+            font-weight: 700; 
+            padding: 8.5px 0; 
+            border-radius: 9999px; 
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1); 
+            text-align: center;
+            letter-spacing: 0.1px;
+            cursor: pointer;
+            font-style: normal;
+        }
+        .reveal-btn-fixed:active { opacity: 0.85; }
+
+        .tab-segment-wrapper {
+            margin: 8px 20px 8px 20px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 9999px;
+            padding: 2.5px;
+            position: relative;
+            background-color: white;
+        }
+
+        .tab-container { 
+            display: flex; 
+            justify-content: space-between; 
+            position: relative; 
+            width: 100%;
+            height: 28px;
+        }
+        
+        .tab-pill { 
+            flex: 1; 
+            text-align: center; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600; 
+            font-size: 13.5px; 
+            color: #5D6B82; 
+            cursor: pointer; 
+            transition: color 0.18s ease; 
+            position: relative; 
+            z-index: 10; 
+        }
+        
+        .tab-pill.active { 
+            color: #FFFFFF !important; 
+            font-weight: 700; 
+        }
+
+        .tab-nav-indicator-solid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 33.333%;
+            height: 100%;
+            background-color: #1F2C42;
+            border-radius: 9999px;
+            z-index: 1;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .grid-info-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .info-cell {
+            padding: 9px 0 12px 0;
+            border-bottom: 1px solid #ECEFF3;
+        }
+        
+        .info-cell-left {
+            padding-right: 12px;
+        }
+
+        .info-cell-right {
+            padding-left: 4px;
+        }
+
+        .grid-full-width {
+            grid-column: span 2;
+        }
+
+        .list-label { color: #8F9BB3; font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+        .list-value { font-weight: 700; font-size: 16.5px; color: #1F2C42; letter-spacing: -0.1px; }
+
+        .section-row-border {
+            border-bottom: 1px solid #ECEFF3;
+        }
+
+        .input-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+        .input-field { width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px 14px; font-size: 16px; color: #1B2B48; font-weight: 500; outline: none; }
+        .input-field:focus { border-color: #1B2B48; }
+
+        .profile-grey-box { width: 130px; height: 150px; background-color: #E2E8F0; border: 2px dashed #94A3B8; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; cursor: pointer; transition: background-color 0.2s; margin: 0 auto; }
+        .profile-grey-box:hover { background-color: #CBD5E1; }
+        
+        .safe-header-edit { background-color: white; width: 100%; border-bottom: 1px solid #E2E8F0; padding-top: calc(env(safe-area-inset-top) + 12px); padding-bottom: 12px; flex-shrink: 0; position: relative; z-index: 1500; }
+        
+        .qr-header-title { font-family: 'Inter', sans-serif; font-size: 18.5px; font-weight: 700; color: #233146; }
+        .qr-header-close { font-family: 'Inter', sans-serif; font-size: 18.5px; font-weight: 800; color: #233146; }
+        .qr-countdown-text { font-family: 'Inter', sans-serif; font-size: 21px; font-weight: 500; color: #233146; letter-spacing: -0.2px; }
+        .qr-countdown-time { font-weight: 700; transition: color 0.1s ease; }
+        .qr-legal-text { font-family: 'Inter', sans-serif; font-size: 14.5px; color: #4A5568; line-height: 1.45; font-weight: 400; }
+        .qr-sharing-title { font-family: 'Inter', sans-serif; font-size: 16.5px; font-weight: 700; color: #233146; }
+        .qr-sharing-list { font-family: 'Inter', sans-serif; font-size: 15.5px; color: #334155; font-weight: 500; }
+        .qr-sharing-list li { display: flex; align-items: flex-start; margin-bottom: 11px; position: relative; padding-left: 18px; }
+        .qr-sharing-list li::before { content: "•"; position: absolute; left: 0; top: -1px; font-size: 18px; color: #334155; }
+
+        .barcode-section-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+            padding-right: 14px;
+        }
+
+        .barcode-container {
+            display: flex;
+            align-items: stretch;
+            justify-content: flex-start;
+            height: 48px;
+            background-color: white;
+            box-sizing: border-box;
+        }
+
+        .barcode-bar { background-color: #000000; height: 100%; margin-right: 2px; flex-shrink: 0; }
+        
+        .w-xs  { width: 1.5px; }
+        .w-sm  { width: 3px; }
+        .w-md  { width: 4.5px; }
+        .w-lg  { width: 6px; }
+        .w-xl  { width: 9px; }
+        .w-xxl { width: 12px; }
+
+        .sp-xs { margin-right: 1.5px; }
+        .sp-sm { margin-right: 3px; }
+        .sp-md { margin-right: 4.5px; }
+        .sp-lg { margin-right: 6px; }
+        .sp-xl { margin-right: 7.5px; }
+
+        .diagonal-stretch-icon {
+            width: 18px;
+            height: 18px;
+            position: relative;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1F2C42;
+        }
+
+        .vicroads-status-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 1px;
+        }
+
+        .vicroads-status-tick-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 19px;
+            height: 19px;
+            background-color: #00875A;
+            border-radius: 50%;
+            flex-shrink: 0;
+            transform: translateY(-0.5px);
+        }
+        .vicroads-status-tick-icon {
+            width: 9.5px;
+            height: 5.5px;
+            border-left: 2px solid white;
+            border-bottom: 2px solid white;
+            transform: rotate(-46deg);
+            margin-top: -1.5px;
+            margin-left: 0.5px;
+        }
+
+        .qr-animation-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .overlay-media-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .overlay-center-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        .permanent-green-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 175px;
+            height: 175px;
+            background-color: #048b3c;
+            border-radius: 50%;
+            z-index: 58;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vehicles-hub-heading, .payments-hub-heading, .licence-hub-heading {
+            font-size: 34px;
+            font-weight: 800;
+            color: #1A2B49;
+            letter-spacing: -0.5px;
+            padding-left: 18px;
+            padding-top: 14px;
+            margin-bottom: 18px;
+        }
+
+        .hub-standalone-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px 20px;
+            margin: 0 16px 14px 16px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            cursor: pointer;
+        }
+
+        .licence-gradient-banner-card {
+            background: linear-gradient(180deg, #1A2B49 0%, #44648A 100%);
+            border-radius: 12px;
+            padding: 24px 20px 175px 20px; 
+            margin: 0 16px 14px 16px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .hub-group-box {
+            background-color: white;
+            border-radius: 12px;
+            margin: 0 16px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+        }
+
+        .hub-group-row {
+            padding: 20px 20px;
+            cursor: pointer;
+        }
+
+        .hub-row-divider {
+            border-bottom: 1px solid #F1F4F9;
+        }
+
+        .hub-card-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1A2B49;
+            letter-spacing: -0.1px;
+        }
+
+        .hub-card-subtext {
+            font-size: 14px;
+            color: #64748B;
+            font-weight: 500;
+            margin-top: 3px;
+        }
+
+        /* Fixed specific layout background context for QR views */
+        .qr-safe-wrapper {
+            padding-top: calc(env(safe-area-inset-top) + 14px);
+            background-color: white !important;
+            height: 100%;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay"><div class="gradient-spinner large"></div></div>
+
+    <div class="app-shell">
+        <div class="px-6 pt-2 pb-5"><h1 id="homeGreeting" class="text-[34px] font-[800] tracking-tight text-[#1B2B48]">Hi example</h1></div>
+        
+        <div class="px-5 flex flex-col gap-4 mt-2">
+            <div class="vicroads-card">
+                <div class="card-logo-container">
+                    <img src="https://i.ibb.co/PZ4F1MW9/amptjda.png" class="demerit-logo">
+                </div>
+                <h2 class="card-title">Demerit points balance</h2>
+            </div>
+            <div class="vicroads-card" onclick="openVehicles()">
+                <div class="card-logo-container">
+                    <img src="https://i.ibb.co/ns9q3NJb/ie.png" class="vehicle-logo">
+                </div>
+                <h2 class="card-title">Registered vehicles</h2>
+            </div>
+        </div>
+
+        <div class="flex-grow"></div>
+        <div class="px-5">
+            <button class="licence-btn" onclick="openDetailsWithLoader()">
+                <div class="btn-content-wrapper">
+                    <div class="text-left">
+                        <h3 class="text-[19px] font-[800]">My licence</h3>
+                        <p class="text-[13px] mt-1" style="color: #FFFFFF;">Tap to view licence</p>
+                    </div>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-white self-start mt-1">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="10" y1="14" x2="3" y2="21"></line>
+                    </svg>
+                </div>
+            </button>
+        </div>
+
+        <nav class="bottom-nav">
+            <div class="nav-item text-slate-700" onclick="closeAllOverlays()">
+                <div class="icon-box"><img src="https://i.ibb.co/My1mzmFj/home.png" class="nav-custom-icon icon-large"></div>
+                <span class="text-[10px] font-[700]">Home</span>
+            </div>
+            <div class="nav-item text-slate-400" onclick="openVehicles()">
+                <div class="icon-box"><img src="https://i.ibb.co/xtysLsWc/vej.png" class="nav-custom-icon icon-large"></div>
+                <span class="text-[10px] font-[600]">Vehicles</span>
+            </div>
+            <div class="nav-item text-slate-400" onclick="openDetailsWithLoader()">
+                <div class="icon-box"><img src="https://i.ibb.co/LDnWYkGX/mnb.png" class="nav-custom-icon icon-small"></div>
+                <span class="text-[10px] font-[600]">Licence</span>
+            </div>
+            <div class="nav-item text-slate-400" onclick="openPayments()">
+                <div class="icon-box"><img src="https://i.ibb.co/1tNPZLQT/pa.png" class="nav-custom-icon icon-small"></div>
+                <span class="text-[10px] font-[600]">Payments</span>
+            </div>
+            <div class="nav-item text-slate-400" onclick="openProfile()">
+                <div class="icon-box"><img src="https://i.ibb.co/WSDfRGn/swd.png" class="nav-custom-icon icon-profile-fix"></div>
+                <span class="text-[10px] font-[600]">Profile</span>
+            </div>
+        </nav>
+    </div>
+
+    <div id="loginOverlay" style="display: block; padding-top: env(safe-area-inset-top); background-color: #FFFFFF !important;">
+        <div class="w-full h-full flex flex-col justify-between px-10 pt-[7vh] pb-8 relative z-[5000]">
+            
+            <div class="flex flex-col items-center">
+                <div class="w-[65px] h-[65px] mb-8 flex items-center justify-center">
+                    <img src="https://i.ibb.co/tpTx7d4V/lock.png" alt="lock" class="w-full h-full object-contain">
+                </div>
+
+                <h2 class="text-[25px] font-[800] text-[#000000] text-center tracking-tight leading-tight mb-8">
+                    Please enter your existing<br>PIN code
+                </h2>
+
+                <div class="flex items-center justify-center gap-[36px] mb-4">
+                    <div class="pin-dot" id="dot-1"></div>
+                    <div class="pin-dot" id="dot-2"></div>
+                    <div class="pin-dot" id="dot-3"></div>
+                    <div class="pin-dot" id="dot-4"></div>
+                    <div class="pin-dot" id="dot-5"></div>
+                    <div class="pin-dot" id="dot-6"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-y-4 gap-x-12 max-w-xs mx-auto w-full mb-4">
+                <div class="keypad-btn" onclick="pressKey(1)">1</div>
+                <div class="keypad-btn" onclick="pressKey(2)">2</div>
+                <div class="keypad-btn" onclick="pressKey(3)">3</div>
+                
+                <div class="keypad-btn" onclick="pressKey(4)">4</div>
+                <div class="keypad-btn" onclick="pressKey(5)">5</div>
+                <div class="keypad-btn" onclick="pressKey(6)">6</div>
+                
+                <div class="keypad-btn" onclick="pressKey(7)">7</div>
+                <div class="keypad-btn" onclick="pressKey(8)">8</div>
+                <div class="keypad-btn" onclick="pressKey(9)">9</div>
+                
+                <div class="text-[15px] font-[700] text-[#000000] flex items-center justify-center cursor-pointer active:opacity-40">Forgot?</div>
+                <div class="keypad-btn" onclick="pressKey(0)">0</div>
+                <div class="keypad-btn" onclick="pressDelete()">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0 2-2z"></path>
+                        <line x1="18" y1="9" x2="12" y2="15"></line>
+                        <line x1="12" y1="9" x2="18" y2="15"></line>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="licenceHubOverlay">
+        <div class="licence-hub-screen-container">
+            <div class="licence-hub-scrollable-body">
+                
+                <h1 class="licence-hub-heading">Licence</h1>
+
+                <div class="licence-gradient-banner-card" onclick="openDetailsWithLoader()">
+                    <div class="absolute top-6 left-5 text-white">
+                        <h3 class="text-[17px] font-bold">My licence</h3>
+                        <p class="text-[14px] font-medium text-slate-200 mt-0.5">Tap to view licence</p>
+                    </div>
+                    <div class="absolute top-6 right-5 text-white opacity-90">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <polyline points="9 21 3 21 3 15"></polyline>
+                            <line x1="21" y1="3" x2="14" y2="10"></line>
+                            <line x1="10" y1="14" x2="3" y2="21"></line>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="hub-group-box mb-3.5">
+                    
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">View demerit points</h3>
+                    </div>
+
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Manage licence renewal</h3>
+                        <p class="hub-card-subtext">Renew your licence when it's due</p>
+                    </div>
+
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Order driver history report</h3>
+                    </div>
+
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Update address on licence</h3>
+                    </div>
+
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Access myLearners</h3>
+                    </div>
+
+                    <div class="hub-group-row">
+                        <h3 class="hub-card-title">Replace licence</h3>
+                    </div>
+
+                </div>
+
+                <div class="hub-standalone-card flex items-center gap-3">
+                    <div class="text-[#1A2B49] flex-shrink-0">
+                        <i data-lucide="qr-code" class="w-5 h-5 stroke-[2.5]"></i>
+                    </div>
+                    <h3 class="hub-card-title">Verify someone's licence</h3>
+                </div>
+
+            </div>
+
+            <nav class="bottom-nav">
+                <div class="nav-item text-slate-400" onclick="closeAllOverlays()">
+                    <div class="icon-box"><img src="https://i.ibb.co/My1mzmFj/home.png" class="nav-custom-icon icon-large"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Home</span>
+                </div>
+                <div class="nav-item text-slate-400" onclick="openVehicles()">
+                    <div class="icon-box"><img src="https://i.ibb.co/xtysLsWc/vej.png" class="nav-custom-icon icon-large"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Vehicles</span>
+                </div>
+                <div class="nav-item text-slate-700" onclick="openDetailsWithLoader()">
+                    <div class="icon-box"><img src="https://i.ibb.co/LDnWYkGX/mnb.png" class="nav-custom-icon icon-small"></div>
+                    <span class="text-[10px] font-[700] mt-0.5">Licence</span>
+                </div>
+                <div class="nav-item text-slate-400" onclick="openPayments()">
+                    <div class="icon-box"><img src="https://i.ibb.co/1tNPZLQT/pa.png" class="nav-custom-icon icon-small"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Payments</span>
+                </div>
+                <div class="nav-item text-slate-400" onclick="openProfile()">
+                    <div class="icon-box"><img src="https://i.ibb.co/WSDfRGn/swd.png" class="nav-custom-icon icon-profile-fix"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Profile</span>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div id="vehiclesOverlay">
+        <div class="vehicles-screen-container">
+            <div class="vehicles-scrollable-body">
+                
+                <h1 class="vehicles-hub-heading">Vehicles</h1>
+
+                <div class="hub-standalone-card">
+                    <h3 class="hub-card-title">My registered vehicles</h3>
+                    <p class="hub-card-subtext">View all registered vehicles</p>
+                </div>
+
+                <div class="hub-group-box">
+                    
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Manage registration renewal</h3>
+                        <p class="hub-card-subtext">Renew your registration when it's due</p>
+                    </div>
+
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Change your garage address</h3>
+                    </div>
+
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Apprentice registration discount</h3>
+                    </div>
+
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Unregistered vehicle permits</h3>
+                    </div>
+
+                    <div class="hub-group-row">
+                        <h3 class="hub-card-title">My vehicle reports</h3>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <nav class="bottom-nav">
+                <div class="nav-item text-slate-400" onclick="closeAllOverlays()">
+                    <div class="icon-box"><img src="https://i.ibb.co/My1mzmFj/home.png" class="nav-custom-icon icon-large"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Home</span>
+                </div>
+                <div class="nav-item text-slate-700" onclick="openVehicles()">
+                    <div class="icon-box">
+                        <img src="https://i.ibb.co/xtysLsWc/vej.png" class="nav-custom-icon icon-large">
+                    </div>
+                    <span class="text-[10px] font-[700] mt-0.5">Vehicles</span>
+                </div>
+                <div class="nav-item text-slate-400" onclick="openDetailsWithLoader()">
+                    <div class="icon-box"><img src="https://i.ibb.co/LDnWYkGX/mnb.png" class="nav-custom-icon icon-small"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Licence</span>
+                </div>
+                <div class="nav-item text-slate-400" onclick="openPayments()">
+                    <div class="icon-box"><img src="https://i.ibb.co/1tNPZLQT/pa.png" class="nav-custom-icon icon-small"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Payments</span>
+                </div>
+                <div class="nav-item text-slate-400" onclick="openProfile()">
+                    <div class="icon-box"><img src="https://i.ibb.co/WSDfRGn/swd.png" class="nav-custom-icon icon-profile-fix"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Profile</span>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div id="paymentsOverlay">
+        <div class="payments-screen-container">
+            <div class="payments-scrollable-body">
+                
+                <h1 class="payments-hub-heading">Payments</h1>
+
+                <div class="hub-group-box">
+                    
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Manage payment methods</h3>
+                        <p class="hub-card-subtext">Store your credit card and bank account details to make payments</p>
+                    </div>
+
+                    <div class="hub-group-row hub-row-divider">
+                        <h3 class="hub-card-title">Direct debit payments</h3>
+                        <p class="hub-card-subtext">Manage direct debit settings</p>
+                    </div>
+
+                    <div class="hub-group-row">
+                        <h3 class="hub-card-title">Transaction history</h3>
+                        <p class="hub-card-subtext">View recent transactions made using your myVicRoads account</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <nav class="bottom-nav">
+                <div class="nav-item text-slate-400" onclick="closeAllOverlays()">
+                    <div class="icon-box"><img src="https://i.ibb.co/My1mzmFj/home.png" class="nav-custom-icon icon-large"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Home</span>
+                </div>
+                <div class="nav-item text-slate-400" onclick="openVehicles()">
+                    <div class="icon-box"><img src="https://i.ibb.co/xtysLsWc/vej.png" class="nav-custom-icon icon-large"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Vehicles</span>
+                </div>
+                <div class="nav-item text-slate-400" onclick="openDetailsWithLoader()">
+                    <div class="icon-box"><img src="https://i.ibb.co/LDnWYkGX/mnb.png" class="nav-custom-icon icon-small"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Licence</span>
+                </div>
+                <div class="nav-item text-slate-700" onclick="openPayments()">
+                    <div class="icon-box"><img src="https://i.ibb.co/1tNPZLQT/pa.png" class="nav-custom-icon icon-small"></div>
+                    <span class="text-[10px] font-[700] mt-0.5">Payments</span>
+                </div>
+                <div class="nav-item text-slate-400" onclick="openProfile()">
+                    <div class="icon-box"><img src="https://i.ibb.co/WSDfRGn/swd.png" class="nav-custom-icon icon-profile-fix"></div>
+                    <span class="text-[10px] font-[600] mt-0.5">Profile</span>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div id="licenceOverlay">
+        <div class="licence-screen-container">
+            <header id="licenceHeader" class="fixed-safe-header">
+                <div class="header-content">
+                    <button onclick="closeDetails()" class="absolute left-4"><i data-lucide="chevron-left" class="w-8 h-8 text-[#1B2B48]"></i></button>
+                    <div class="header-title font-[700] text-[18px] text-[#1B2B48]">View details</div>
+                </div>
+            </header>
+
+            <div id="movableWrapper" class="movable-layout-wrapper">
+                <div class="scrollable-body" id="licenceScrollArea">
+                    <div id="pullSpinnerContainer" class="pull-refresh-container">
+                        <div id="pullActivatingSpinner" class="gradient-spinner small mb-3 hidden"></div>
+                    </div>
+
+                    <div class="w-full text-center pt-2 pb-2">
+                        <p id="pullTimestamp" class="text-[13.5px] text-[#334155] font-medium tracking-tight">Last refreshed: Sat 30 May 2026 9:16am</p>
+                    </div>
+
+                    <div class="licence-header-container">
+                        <div class="custom-banner">
+                            <div class="banner-text-left">
+                                <span class="banner-title-main">Probationary Driver Licence</span>
+                                <span class="banner-subtitle-sub">Victoria Australia</span>
+                            </div>
+                            <a href="https://imgbb.com/" class="banner-symbol-link">
+                                <img src="https://i.ibb.co/rfq0DQbV/NEW.png" alt="NEW" class="banner-symbol-img" border="0">
+                            </a>
+                        </div>
+                        
+                        <div class="card-image-scaler">
+                            <img src="https://i.ibb.co/N6DLgS6Q/IMG-3961.jpg" class="verified-stamp-overlay">
+                            <div id="licenceFaceBox" class="bg-slate-200 overflow-hidden flex flex-col items-center justify-center">
+                                <div id="licenceFacePlaceholder" class="text-slate-500 text-[11px] text-center font-medium p-2 flex flex-col items-center justify-center gap-1">
+                                    <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
+                                    <span>Photo</span>
+                                </div>
+                                <img id="licenceFacePreview" src="" class="absolute inset-0 w-full h-full object-cover hidden">
+                            </div>
+
+                            <div class="qr-consent-card">
+                                <p class="qr-text-top">
+                                    Presenting a QR code<br>allows your driver<br>licence information to<br>be scanned and<br>shared.
+                                </p>
+                                <p class="qr-text-prompt">
+                                    Do you consent to<br>share your<br>information?
+                                </p>
+                                <i onclick="openQR()" class="reveal-btn-fixed">Reveal QR code</i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-segment-wrapper">
+                        <div class="tab-container">
+                            <div id="tabIndicator" class="tab-nav-indicator-solid"></div>
+                            
+                            <div id="tabPermit" class="tab-pill active" onclick="switchTab('permit', 0)">Permit</div>
+                            <div id="tabIdentity" class="tab-pill" onclick="switchTab('identity', 1)">Identity</div>
+                            <div id="tabAge" class="tab-pill" onclick="switchTab('age', 2)">Age</div>
+                        </div>
+                    </div>
+
+                    <div class="px-6 mt-4">
+                        <div id="licenceNameRow" class="pb-3 section-row-border">
+                            <h2 id="displayFullName" class="text-[24px] font-bold text-[#1F2C42] tracking-tight uppercase">example</h2>
+                        </div>
+                        
+                        <div id="gridPermitContent" class="grid-info-container">
+                            <div class="info-cell info-cell-left !border-b-0 pb-0">
+                                <p class="list-label">Permit number</p>
+                                <p id="displayPermitNumber" class="list-value">example</p>
+                            </div>
+                            <div class="info-cell info-cell-right !border-b-0 pb-0">
+                                <p class="list-label">Expiry</p>
+                                <p id="displayExpiryDate" class="list-value">example</p>
+                            </div>
+                            <div class="info-cell info-cell-left pt-2">
+                                <p class="list-label">Permit type</p>
+                                <p class="list-value flex items-center gap-1.5">
+                                    Car <span class="bg-[#c7160a] text-white font-black text-[12px] px-1 rounded-sm border border-black/10 inline-flex items-center justify-center w-[18px] h-[18px]">P</span>
+                                </p>
+                            </div>
+                            <div class="info-cell info-cell-right pt-2">
+                                <p class="list-label">Date of birth</p>
+                                <p id="displayDob" class="list-value">example</p>
+                            </div>
+                            <div class="grid-full-width info-cell">
+                                <p class="list-label">Address</p>
+                                <p id="displayAddress" class="list-value leading-snug uppercase">example</p>
+                            </div>
+                            <div class="grid-full-width info-cell !border-b-0 pb-8">
+                                <p class="list-label">Signature</p>
+                                <div class="py-1">
+                                    <img id="displaySignatureImg" src="https://i.ibb.co/3W9Lq0b/signature.png" class="h-12 grayscale object-contain">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="gridIdentityContent" class="grid-info-container hidden">
+                            <div class="grid-full-width pb-2.5 section-row-border">
+                                <p class="list-label">Address</p>
+                                <p id="displayIdentAddress" class="list-value leading-snug uppercase">example</p>
+                            </div>
+                            <div class="grid-full-width !border-b-0 pt-2 pb-8">
+                                <p class="list-label">Signature</p>
+                                <div class="py-1">
+                                    <img id="displayIdentSignatureImg" src="https://i.ibb.co/3W9Lq0b/signature.png" class="h-12 grayscale object-contain">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="gridAgeContent" class="grid-info-container hidden">
+                            <div class="grid-full-width pb-8 pt-0.5">
+                                <p class="list-label">Age status</p>
+                                <div class="vicroads-status-row mt-1">
+                                    <span class="vicroads-status-tick-container">
+                                        <span class="vicroads-status-tick-icon"></span>
+                                    </span> 
+                                    <span class="list-value text-[17px] font-[600] text-[#1F2C42]">Over 18</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="subDetailsSection">
+                        <div class="bg-[#F1F4F8] px-6 py-2 font-bold text-[13.5px] text-[#1E293B] tracking-wide mt-2 border-t border-b border-slate-200">Car learner permit details</div>
+                        <div class="px-6 bg-white flex flex-col">
+                            <div class="info-cell !border-b-0">
+                                <p class="list-label">Permit status</p>
+                                <div class="vicroads-status-row">
+                                    <span class="vicroads-status-tick-container">
+                                        <span class="vicroads-status-tick-icon"></span>
+                                    </span> 
+                                    <span class="list-value">Current</span>
+                                </div>
+                            </div>
+                            <div class="info-cell !border-b-0">
+                                <p class="list-label">Proficiency</p>
+                                <p class="list-value flex items-center gap-1.5">
+                                    <span class="bg-[#c7160a] text-white font-black text-[12px] px-1 rounded-sm border border-black/10 inline-flex items-center justify-center w-[18px] h-[18px]">P</span> Probationary
+                                </p>
+                            </div>
+                            <div class="info-cell !border-b-0"><p class="list-label">Issue date</p><p id="displayIssueDate" class="list-value">example</p></div>
+                            <div class="info-cell !border-b-0"><p class="list-label">Expiry</p><p id="displayExpiryDateSub" class="list-value">example</p></div>
+                        </div>
+
+                        <div class="bg-[#F1F4F8] px-6 py-2 font-bold text-[13.5px] text-[#1E293B] tracking-wide border-t border-b border-slate-200">Other details</div>
+                        <div class="px-6 bg-white flex flex-col">
+                            <div class="info-cell"><p class="list-label">Conditions</p><p class="list-value">No conditions</p></div>
+                            <div class="info-cell flex justify-between items-center cursor-pointer" onclick="toggleCardNumber()">
+                                <div>
+                                    <p class="list-label">Card number</p>
+                                    <p id="displayCardNumber" class="list-value">*******</p>
+                                </div>
+                                <div id="cardNumberIcon">
+                                    <i data-lucide="eye-off" class="w-5 h-5 text-slate-400 mr-2"></i>
+                                </div>
+                            </div>
+                            <div class="info-cell !border-b-0">
+                                <p class="list-label">Victoria Police barcode</p>
+                                <div class="barcode-section-wrapper">
+                                    <div class="barcode-container">
+                                        <div class="barcode-bar w-sm sp-sm"></div>
+                                        <div class="barcode-bar w-xs sp-xs"></div>
+                                        <div class="barcode-bar w-md sp-sm"></div>
+                                        <div class="barcode-bar w-lg sp-xs"></div>
+                                        <div class="barcode-bar w-sm sp-md"></div>
+                                        <div class="barcode-bar w-xl sp-sm"></div>
+                                        <div class="barcode-bar w-xs sp-xs"></div>
+                                        <div class="barcode-bar w-md sp-xs"></div>
+                                        <div class="barcode-bar w-lg sp-md"></div>
+                                        <div class="barcode-bar w-sm sp-sm"></div>
+                                        <div class="barcode-bar w-xs sp-lg"></div>
+                                        <div class="barcode-bar w-xl sp-xs"></div>
+                                        <div class="barcode-bar w-md sp-sm"></div>
+                                        <div class="barcode-bar w-sm sp-xs"></div>
+                                        <div class="barcode-bar w-lg sp-md"></div>
+                                        <div class="barcode-bar w-xxl sp-xs"></div>
+                                        <div class="barcode-bar w-xs sp-sm"></div>
+                                        <div class="barcode-bar w-md sp-xs"></div>
+                                        <div class="barcode-bar w-sm sp-md"></div>
+                                        <div class="barcode-bar w-xl sp-sm"></div>
+                                        <div class="barcode-bar w-lg sp-xs"></div>
+                                        <div class="barcode-bar w-xs sp-sm"></div>
+                                        <div class="barcode-bar w-md sp-xs"></div>
+                                        <div class="barcode-bar w-sm sp-lg"></div>
+                                        <div class="barcode-bar w-lg sp-xs"></div>
+                                        <div class="barcode-bar w-xl sp-sm"></div>
+                                        <div class="barcode-bar w-xs sp-xs"></div>
+                                        <div class="barcode-bar w-md sp-md"></div>
+                                        <div class="barcode-bar w-sm sp-xs"></div>
+                                        <div class="barcode-bar w-xxl sp-sm"></div>
+                                        <div class="barcode-bar w-lg sp-xs"></div>
+                                        <div class="barcode-bar w-xs sp-md"></div>
+                                        <div class="barcode-bar w-md sp-sm"></div>
+                                        <div class="barcode-bar w-sm sp-xs"></div>
+                                        <div class="barcode-bar w-xl sp-xs"></div>
+                                    </div>
+                                    <div class="diagonal-stretch-icon">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="15 3 21 3 21 9"></polyline>
+                                            <polyline points="9 21 3 21 3 15"></polyline>
+                                            <line x1="21" y1="3" x2="14" y2="10"></line>
+                                            <line x1="10" y1="14" x2="3" y2="21"></line>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="profileOverlay">
+        <div class="profile-screen-container">
+            <header class="safe-header-edit">
+                <div class="header-content">
+                    <button onclick="closeProfile()" class="absolute left-4"><i data-lucide="chevron-left" class="w-8 h-8 text-[#1B2B48]"></i></button>
+                    <div class="header-title font-bold text-lg text-[#1B2B48]">Edit details</div>
+                </div>
+            </header>
+
+            <div class="profile-scrollable-body px-6 pb-12 text-center">
+                <div class="flex justify-center gap-6 mb-6">
+                    <div class="flex flex-col items-center">
+                        <span class="list-label mb-2 block">Profile Photo</span>
+                        <div class="profile-grey-box" onclick="document.getElementById('photoInput').click()">
+                            <div id="greyBoxContent" class="flex flex-col items-center justify-center p-4 text-slate-500 text-xs font-medium">
+                                <i data-lucide="image" class="w-6 h-6 mb-1 text-slate-400"></i>
+                                <span>Add Photo</span>
+                            </div>
+                            <img id="greyBoxPreview" src="" class="absolute inset-0 w-full h-full object-cover hidden">
+                        </div>
+                        <input type="file" id="photoInput" class="hidden" accept="image/*" onchange="handlePhotoUpload(this)">
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <span class="list-label mb-2 block">Signature</span>
+                        <div class="profile-grey-box" onclick="document.getElementById('signatureInput').click()">
+                            <div id="signatureBoxContent" class="flex flex-col items-center justify-center p-4 text-slate-500 text-xs font-medium">
+                                <i data-lucide="pen-tool" class="w-6 h-6 mb-1 text-slate-400"></i>
+                                <span>Add Signature</span>
+                            </div>
+                            <img id="signatureBoxPreview" src="" class="absolute inset-0 w-full h-full object-contain p-2 hidden">
+                        </div>
+                        <input type="file" id="signatureInput" class="hidden" accept="image/*" onchange="handleSignatureUpload(this)">
+                    </div>
+                </div>
+
+                <div class="input-group text-left">
+                    <label class="list-label">First name (for home banner)</label>
+                    <input type="text" id="inputFirstName" class="input-field" value="example">
+                </div>
+                <div class="input-group text-left">
+                    <label class="list-label">Full name (for licence)</label>
+                    <input type="text" id="inputFullName" class="input-field" value="example">
+                </div>
+                <div class="input-group text-left">
+                    <label class="list-label">Permit number</label>
+                    <input type="text" id="inputPermitNumber" class="input-field" value="example">
+                </div>
+                <div class="input-group text-left">
+                    <label class="list-label">Date of birth</label>
+                    <input type="text" id="inputDob" class="input-field" value="example">
+                </div>
+                <div class="input-group text-left">
+                    <label class="list-label">Issue date</label>
+                    <input type="text" id="inputIssueDate" class="input-field" value="example">
+                </div>
+                <div class="input-group text-left">
+                    <label class="list-label">Expiry date</label>
+                    <input type="text" id="inputExpiryDate" class="input-field" value="example">
+                </div>
+                <div class="input-group text-left">
+                    <label class="list-label">Address</label>
+                    <textarea id="inputAddress" rows="3" class="input-field resize-none">example</textarea>
+                </div>
+
+                <button onclick="saveDetails()" class="w-full mt-4 bg-[#1B2B48] text-white py-4 rounded-xl font-bold text-base shadow-sm">Save updates</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="qrOverlay" class="bg-white hidden overflow-y-auto">
+        <div class="qr-safe-wrapper">
+            <header class="w-full bg-white px-6 pt-4 pb-4 flex justify-between items-center">
+                <span class="qr-header-title">Verify Licence</span>
+                <button onclick="closeQR()" class="qr-header-close">Close</button>
+            </header>
+            
+            <div class="flex flex-col px-6 items-center">
+                <div class="w-[360px] h-[360px] mt-2 relative flex items-center justify-center bg-white">
+                    <img src="https://i.ibb.co/zVp3tvpR/new-QR.png" class="w-full h-full object-contain" alt="new QR">
+                    <div id="qrFadingOverlay" class="qr-animation-overlay">
+                        <div class="overlay-media-container">
+                            <img src="https://i.ibb.co/23bnbLzQ/arrrrrr.png" class="w-full h-full object-contain" alt="arrrrrr">
+                            <div class="permanent-green-circle"></div>
+                            <div class="overlay-center-spinner">
+                                <div class="gradient-spinner qr-white"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <p class="qr-countdown-text">QR expires <span class="qr-countdown-time text-[#233146]">02:00</span></p>
+                </div>
+                
+                <div class="mt-8 text-left w-full">
+                    <p class="qr-legal-text">
+                        By presenting this QR code you <strong>consent</strong> to share some or all of your driver licence information, including with scanners, venues and law enforcement agencies. They may retain your information in accordance with their business practices and legal requirements.
+                    </p>
+                </div>
+                
+                <div class="mt-8 text-left w-full mb-16">
+                    <h3 class="qr-sharing-title mb-4">You're sharing:</h3>
+                    <ul class="qr-sharing-list">
+                        <li>Victorian driver licence photo</li>
+                        <li>Full name, birth date and address</li>
+                        <li>Licence number, type and expiry date</li>
+                        <li>Licence status</li>
+                        <li>Proficiency</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        
+        document.addEventListener('touchmove', function(e) {
+            if (e.target.closest('.scrollable-body') || e.target.closest('.profile-scrollable-body') || e.target.closest('#qrOverlay') || e.target.closest('.vehicles-scrollable-body') || e.target.closest('.payments-scrollable-body') || e.target.closest('.licence-hub-scrollable-body')) {
+                return;
+            }
+            e.preventDefault();
+        }, { passive: false });
+
+        let loadedImgData = ""; 
+        let loadedSignatureData = "";
+        let currentPin = "";
+        let isCardNumberRevealed = false;
+
+        function switchTab(type, index) {
+            document.querySelectorAll('.tab-pill').forEach(pill => pill.classList.remove('active'));
+            
+            const indicator = document.getElementById('tabIndicator');
+            indicator.style.transform = `translateX(${index * 100}%)`;
+            
+            document.getElementById('licenceNameRow').classList.remove('hidden');
+            document.getElementById('gridPermitContent').classList.add('hidden');
+            document.getElementById('gridIdentityContent').classList.add('hidden');
+            document.getElementById('gridAgeContent').classList.add('hidden');
+
+            const activePill = document.getElementById('tab' + type.charAt(0).toUpperCase() + type.slice(1));
+            
+            if (type === 'permit') {
+                activePill.classList.add('active');
+                document.getElementById('gridPermitContent').classList.remove('hidden');
+                document.getElementById('subDetailsSection').classList.remove('hidden');
+            } else if (type === 'identity') {
+                activePill.classList.add('active');
+                document.getElementById('gridIdentityContent').classList.remove('hidden');
+                document.getElementById('subDetailsSection').classList.add('hidden');
+            } else if (type === 'age') {
+                activePill.classList.add('active');
+                document.getElementById('licenceNameRow').classList.add('hidden'); 
+                document.getElementById('gridAgeContent').classList.remove('hidden');
+                document.getElementById('subDetailsSection').classList.add('hidden'); 
+            }
+        }
+
+        function toggleCardNumber() {
+            const cardDisplay = document.getElementById('displayCardNumber');
+            const iconContainer = document.getElementById('cardNumberIcon');
+            
+            if (isCardNumberRevealed) {
+                cardDisplay.innerText = '*******';
+                iconContainer.innerHTML = '<i data-lucide="eye-off" class="w-5 h-5 text-slate-400 mr-2"></i>';
+                isCardNumberRevealed = false;
+            } else {
+                cardDisplay.innerText = 'example';
+                iconContainer.innerHTML = '<i data-lucide="eye" class="w-5 h-5 text-slate-400 mr-2"></i>';
+                isCardNumberRevealed = true;
+            }
+            lucide.createIcons();
+        }
+
+        function pressKey(num) {
+            if (currentPin.length < 6) {
+                currentPin += num;
+                updatePinDots();
+                
+                if (currentPin.length === 6) {
+                    document.getElementById('loadingOverlay').style.display = 'flex';
+                    setTimeout(() => {
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                        document.getElementById('loginOverlay').style.display = 'none';
+                        // Switch theme dynamic layout context
+                        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F1F4F8');
+                    }, 600);
+                }
+            }
+        }
+
+        function pressDelete() {
+            if (currentPin.length > 0) {
+                currentPin = currentPin.slice(0, -1);
+                updatePinDots();
+            }
+        }
+
+        function updatePinDots() {
+            for (let i = 1; i <= 6; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i <= currentPin.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            }
+        }
+
+        function openDetailsWithLoader() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').style.display = 'none';
+                openDetails();
+            }, 500);
+        }
+
+        function openDetails() { 
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#FFFFFF');
+            document.getElementById('licenceOverlay').style.display = 'block'; 
+        }
+        function closeDetails() { 
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F1F4F8');
+            document.getElementById('licenceOverlay').style.display = 'none'; 
+        }
+        
+        function openLicenceHub() { 
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F1F4F8');
+            document.getElementById('licenceHubOverlay').style.display = 'block'; 
+        }
+        function closeLicenceHub() { document.getElementById('licenceHubOverlay').style.display = 'none'; }
+
+        function openVehicles() { 
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F1F4F8');
+            document.getElementById('vehiclesOverlay').style.display = 'block'; 
+        }
+        function closeVehicles() { document.getElementById('vehiclesOverlay').style.display = 'none'; }
+
+        function openPayments() { 
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F1F4F8');
+            document.getElementById('paymentsOverlay').style.display = 'block'; 
+        }
+        function closePayments() { document.getElementById('paymentsOverlay').style.display = 'none'; }
+
+        function openQR() { 
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#FFFFFF');
+            document.getElementById('qrOverlay').style.display = 'block'; 
+            const overlay = document.getElementById('qrFadingOverlay');
+            overlay.style.display = 'flex';
+            overlay.style.opacity = '1';
+            
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                setTimeout(() => { overlay.style.display = 'none'; }, 400);
+            }, 1500);
+
+            startQrCountdown(); 
+        }
+        function closeQR() { 
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#FFFFFF');
+            document.getElementById('qrOverlay').style.display = 'none'; 
+            stopQrCountdown(); 
+        }
+        
+        function openProfile() { 
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#FFFFFF');
+            document.getElementById('profileOverlay').style.display = 'block'; 
+        }
+        function closeProfile() { 
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F1F4F8');
+            document.getElementById('profileOverlay').style.display = 'none'; 
+        }
+        
+        function closeAllOverlays() { 
+            if (document.getElementById('loginOverlay').style.display !== 'block') {
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F1F4F8');
+                closeDetails(); 
+                closeLicenceHub(); 
+                closeProfile(); 
+                closeQR(); 
+                closeVehicles(); 
+                closePayments(); 
+            }
+        }
+
+        let qrTimerInterval = null;
+        function startQrCountdown() {
+            stopQrCountdown();
+            let totalSeconds = 120; 
+            const timerDisplay = document.querySelector('.qr-countdown-time');
+            
+            function updateDisplay() {
+                let minutes = Math.floor(totalSeconds / 60);
+                let seconds = totalSeconds % 60;
+                timerDisplay.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (totalSeconds <= 10) {
+                    timerDisplay.classList.remove('text-[#233146]');
+                    timerDisplay.classList.add('text-[#c7160a]');
+                } else {
+                    timerDisplay.classList.remove('text-[#c7160a]');
+                    timerDisplay.classList.add('text-[#233146]');
+                }
+            }
+            
+            updateDisplay(); 
+            qrTimerInterval = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    updateDisplay();
+                } else {
+                    totalSeconds = 120;
+                    updateDisplay();
+                }
+            }, 1000);
+        }
+
+        function stopQrCountdown() {
+            if (qrTimerInterval) {
+                clearInterval(qrTimerInterval);
+                qrTimerInterval = null;
+            }
+        }
+
+        function handlePhotoUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    loadedImgData = e.target.result;
+                    document.getElementById('greyBoxPreview').src = loadedImgData;
+                    document.getElementById('greyBoxPreview').classList.remove('hidden');
+                    document.getElementById('greyBoxContent').classList.add('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function handleSignatureUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    loadedSignatureData = e.target.result;
+                    document.getElementById('signatureBoxPreview').src = loadedSignatureData;
+                    document.getElementById('signatureBoxPreview').classList.remove('hidden');
+                    document.getElementById('signatureBoxContent').classList.add('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveDetails() {
+            const firstName = document.getElementById('inputFirstName').value;
+            const fullName = document.getElementById('inputFullName').value;
+            const permitNo = document.getElementById('inputPermitNumber').value;
+            const dob = document.getElementById('inputDob').value;
+            const issueDate = document.getElementById('inputIssueDate').value;
+            const expiryDate = document.getElementById('inputExpiryDate').value;
+            const address = document.getElementById('inputAddress').value;
+
+            document.getElementById('homeGreeting').innerText = "Hi " + firstName;
+            document.getElementById('displayFullName').innerText = fullName;
+            document.getElementById('displayPermitNumber').innerText = permitNo;
+            document.getElementById('displayDob').innerText = dob;
+            document.getElementById('displayIssueDate').innerText = issueDate;
+            document.getElementById('displayExpiryDate').innerText = expiryDate;
+            document.getElementById('displayExpiryDateSub').innerText = expiryDate;
+            document.getElementById('displayAddress').innerHTML = address.replace(/\n/g, '<br>');
+
+            document.getElementById('displayIdentAddress').innerHTML = address.replace(/\n/g, '<br>');
+
+            if(loadedImgData !== "") {
+                document.getElementById('licenceFacePreview').src = loadedImgData;
+                document.getElementById('licenceFacePreview').classList.remove('hidden');
+                document.getElementById('licenceFacePlaceholder').classList.add('hidden');
+            }
+
+            if(loadedSignatureData !== "") {
+                document.getElementById('displaySignatureImg').src = loadedSignatureData;
+                document.getElementById('displayIdentSignatureImg').src = loadedSignatureData;
+            }
+
+            closeProfile();
+        }
+
+        const scrollArea = document.getElementById('licenceScrollArea');
+        const pullContainer = document.getElementById('pullSpinnerContainer');
+        const activatingSpinner = document.getElementById('pullActivatingSpinner');
+        const pullTimestamp = document.getElementById('pullTimestamp');
+
+        let startY = 0;
+        let isDragging = false;
+        let isRefreshing = false;
+        
+        const maxPullLimit = 55; 
+        const dynamicResistance = 0.38; 
+
+        function initiatePullDrag(pageY) {
+            if (scrollArea.scrollTop === 0 && !isRefreshing) {
+                startY = pageY;
+                isDragging = true;
+                pullContainer.classList.remove('smooth-transition');
+                activatingSpinner.classList.add('hidden'); 
+            }
+        }
+
+        function trackPullDrag(pageY) {
+            if (!isDragging) return;
+            let currentOffset = pageY - startY;
+
+            if (currentOffset > 0) {
+                let calculatedHeight = Math.min(currentOffset * dynamicResistance, maxPullLimit); 
+                pullContainer.style.height = calculatedHeight + 'px';
+                pullContainer.style.pointerEvents = 'auto';
+
+                if (calculatedHeight >= maxPullLimit) {
+                    activatingSpinner.classList.remove('hidden');
+                } else {
+                    activatingSpinner.classList.add('hidden');
+                }
+            }
+        }
+
+        function terminatePullDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+
+            let finalHeight = parseFloat(pullContainer.style.height) || 0;
+            pullContainer.classList.add('smooth-transition');
+
+            if (finalHeight >= maxPullLimit) {
+                isRefreshing = true;
+                pullContainer.style.height = '42px'; 
+                activatingSpinner.classList.remove('hidden'); 
+
+                setTimeout(() => {
+                    const date = new Date();
+                    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    
+                    let hours = date.getHours();
+                    let mins = date.getMinutes()
+                    let ampm = hours >= 12 ? 'pm' : 'am';
+                    hours = hours % 12;
+                    hours = hours ? hours : 12; 
+                    mins = mins < 10 ? '0' + mins : mins;
+
+                    let timestampText = `Last refreshed: ${days[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()} ${hours}:${mins}${ampm}`;
+                    pullTimestamp.innerText = timestampText;
+
+                    pullContainer.style.height = '0px';
+                    activatingSpinner.classList.add('hidden');
+                    pullContainer.style.pointerEvents = 'none';
+                    isRefreshing = false;
+                }, 1300);
+            } else {
+                pullContainer.style.height = '0px';
+                activatingSpinner.classList.add('hidden');
+                pullContainer.style.pointerEvents = 'none';
+            }
+        }
+
+        scrollArea.addEventListener('touchstart', (e) => initiatePullDrag(e.touches[0].pageY), { passive: true });
+        scrollArea.addEventListener('touchmove', (e) => trackPullDrag(e.touches[0].pageY), { passive: true });
+        scrollArea.addEventListener('touchend', terminatePullDrag);
+
+        scrollArea.addEventListener('mousedown', (e) => initiatePullDrag(e.pageY));
+        window.addEventListener('mousemove', (e) => { if (isDragging) { trackPullDrag(e.pageY); } });
+        window.addEventListener('mouseup', terminatePullDrag);
+    </script>
+</body>
+</html>
